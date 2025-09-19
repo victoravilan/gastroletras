@@ -1,0 +1,1138 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sopa de Letras Gastronómica</title>
+    <style>
+        :root {
+            --primary-color: #8B0000; /* Granate/Vino tinto */
+            --secondary-color: #6d0019; /* Vino tinto más oscuro */
+            --accent-color: #27ae60;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #ffffff;
+            --gold: #ffd700;
+            --light-gold: #fff3e0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffebeb 100%);
+            color: var(--dark-text);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            color: var(--light-text);
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.2);
+        }
+        
+        h1 {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        
+        .game-container {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(139, 0, 0, 0.15);
+            margin-bottom: 30px;
+            width: 100%;
+            border: 3px solid var(--primary-color);
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            color: var(--dark-text);
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: center;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .grid-container {
+            overflow-x: auto;
+            margin: 0 auto;
+            padding: 15px 0;
+            display: flex;
+            justify-content: center;
+            background: #fffaf8;
+            border-radius: 15px;
+            border: 2px dashed #f8d7da;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 3px;
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px solid #f0e6e6;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+            z-index: 1;
+            touch-action: none;
+        }
+        
+        .cell:hover:not(.found) {
+            background: var(--light-gold);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(139, 0, 0, 0.1);
+        }
+        
+        .cell.selected {
+            background: #ffe0b2;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.2);
+            font-weight: 900;
+            z-index: 10;
+        }
+        
+        .cell.found {
+            background: var(--accent-color);
+            color: var(--light-text);
+            border-color: #1e8449;
+            cursor: default;
+            transform: none;
+            box-shadow: 0 2px 6px rgba(39, 174, 96, 0.3);
+            animation: foundAnimation 0.5s ease-out;
+            z-index: 5;
+        }
+        
+        @keyframes foundAnimation {
+            0% { transform: scale(1); background: #ffe0b2; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); background: var(--accent-color); }
+        }
+        
+        .word-list-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #fdf2f2 0%, #fceaea 100%);
+            border-radius: 20px;
+            border: 2px solid #f8d7da;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .word-list-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .word-list-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--gold);
+        }
+        
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        .word-item {
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #8B0000 0%, #6d0019 100%);
+            color: white;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            text-align: center;
+            font-size: 0.95rem;
+            box-shadow: 0 3px 6px rgba(139, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .word-item:hover:not(.found) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(139, 0, 0, 0.3);
+            background: linear-gradient(135deg, #a52a2a 0%, #8B0000 100%);
+        }
+        
+        .word-item.found {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            text-decoration: line-through;
+            opacity: 0.9;
+            transform: none;
+            box-shadow: 0 3px 6px rgba(39, 174, 96, 0.2);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalAppear 0.4s ease-out;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            font-size: 32px;
+            cursor: pointer;
+            color: #e74c3c;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f8f9fa;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        .close-modal:hover {
+            background: #e74c3c;
+            color: white;
+            transform: rotate(90deg) scale(1.1);
+        }
+        
+        .modal h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--gold);
+            text-align: center;
+            font-size: 1.8rem;
+            position: relative;
+        }
+        
+        .modal h2::before {
+            content: '🍷';
+            position: absolute;
+            left: -10px;
+            top: -5px;
+            font-size: 1.5rem;
+        }
+        
+        .modal h2::after {
+            content: '🍷';
+            position: absolute;
+            right: -10px;
+            top: -5px;
+            font-size: 1.5rem;
+        }
+        
+        .modal p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            text-align: justify;
+            font-size: 1.1rem;
+            text-indent: 30px;
+        }
+        
+        .modal p::first-letter {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            float: left;
+            line-height: 1;
+            padding-right: 8px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            margin: 25px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #ccc;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--gold));
+            border-radius: 6px;
+            transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(139, 0, 0, 0.2);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            background: #fff5f5;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #f8d7da;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .cell {
+                width: 38px;
+                height: 38px;
+                font-size: 0.95rem;
+                padding: 4px;
+            }
+            
+            .word-item {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .cell {
+                width: 42px;
+                height: 42px;
+                font-size: 1rem;
+                border-radius: 6px;
+                padding: 6px;
+            }
+            
+            .game-container {
+                padding: 15px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .instructions {
+                padding: 15px;
+                font-size: 0.95rem;
+            }
+            
+            .modal-content {
+                padding: 25px 20px;
+                border-radius: 20px;
+            }
+            
+            .close-modal {
+                width: 40px;
+                height: 40px;
+                font-size: 26px;
+                top: 15px;
+                right: 15px;
+            }
+            
+            .modal h2 {
+                font-size: 1.5rem;
+            }
+            
+            .word-list {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+        
+        /* Animaciones adicionales */
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .celebration {
+            animation: celebration 1s ease-out;
+        }
+        
+        @keyframes celebration {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .selection-path {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            background: rgba(255, 204, 178, 0.4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sopa de Letras Gastronómica</h1>
+            <p class="subtitle">Descubre ingredientes, especias y vegetales de todo el mundo</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="instructions">
+                <strong>🍷 Cómo jugar:</strong> Toca y arrastra suavemente para seleccionar palabras. 
+                Las palabras pueden estar en cualquier dirección. ¡La selección es más sensible y fácil!
+                Al encontrar una palabra, descubrirás su fascinante historia gastronómica.
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="foundCount">0</div>
+                    <div class="stat-label">Encontradas</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Totales</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="percentage">0%</div>
+                    <div class="stat-label">Completado</div>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <div class="grid-container">
+                <div class="grid" id="wordSearchGrid"></div>
+            </div>
+            
+            <div class="word-list-container">
+                <h3 class="word-list-title">Ingredientes por descubrir</h3>
+                <div class="word-list" id="wordList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="infoModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h2 id="modalTitle">Título</h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Amplia colección de palabras y su información
+        const wordsInfo = {
+            "CANELA": {
+                title: "Canela: La Especia de los Reyes",
+                content: "La canela, obtenida de la corteza del árbol Cinnamomum, fue tan valiosa en la antigüedad que se usaba como moneda de cambio. Los antiguos egipcios la utilizaban en el proceso de momificación, y en la Edad Media, su valor superaba al del oro. Proveniente originalmente de Sri Lanka, los comerciantes árabes guardaban celosamente su origen, inventando historias fantásticas sobre su recolección para mantener su valor. Hoy es imprescindible en postres y bebidas alrededor del mundo."
+            },
+            "COMINO": {
+                title: "Comino: El Oro Marrón de la Cocina",
+                content: "El comino, con su aroma terroso y cálido, ha sido una de las especias más utilizadas desde hace más de 5.000 años. Semillas de comino fueron encontradas en sitios arqueológicos de Siria que datan del 2000 a.C. Los romanos lo llamaban 'la especia de los dioses' y lo usaban tanto en la cocina como en rituales religiosos. Hoy es fundamental en la cocina mexicana, india y del Medio Oriente, donde se tosta ligeramente antes de molerlo para liberar todo su aroma."
+            },
+            "CILANTRO": {
+                title: "Cilantro: La Hierba que Divide",
+                content: "El cilantro es una de las pocas plantas que genéticamente divide a la humanidad: para algunas personas tiene un delicioso aroma cítrico, mientras que para otras sabe a jabón. Esta diferencia se debe a una variante genética en el receptor OR6A2. Originario del Mediterráneo y Asia Menor, fue uno de los primeros cultivos de la humanidad. Los griegos lo usaban para perfumar sus jardines, y los chinos creían que podía conceder la inmortalidad. Hoy es esencial en la cocina latinoamericana y asiática."
+            },
+            "JENGIBRE": {
+                title: "Jengibre: El Rizoma Mágico",
+                content: "El jengibre ha sido venerado durante milenios no solo como especia sino como medicina. En la antigua China, se creía que podía curar todo tipo de males, desde resfriados hasta problemas digestivos. Marco Polo fue uno de los primeros europeos en describir su cultivo en Asia. En la Inglaterra del siglo XIII, un kilo de jengibre costaba tanto como una oveja. Hoy sabemos que contiene gingerol, un compuesto con propiedades antiinflamatorias y antioxidantes que justifican su uso medicinal ancestral."
+            },
+            "TOMATE": {
+                title: "Tomate: De Fruto Venenoso a Rey de la Cocina",
+                content: "Cuando los conquistadores españoles llevaron el tomate de América a Europa en el siglo XVI, fue recibido con desconfianza. Al pertenecer a la familia de las solanáceas (como la belladona), se creía que era venenoso. Durante 200 años se cultivó solo como planta ornamental. Fue en Italia donde finalmente se atrevieron a consumirlo, dando origen a la salsa de tomate. Hoy es el ingrediente base de innumerables platos alrededor del mundo y, botánicamente, ¡es una fruta, no una verdura!"
+            },
+            "BERENJENA": {
+                title: "Berenjena: La Manzana de Amor",
+                content: "Originaria de la India, donde ha sido cultivada por más de 4.000 años, la berenjena era llamada 'la manzana de la locura' en la Europa medieval, ya que se creía que podía causar locura. Los árabes la introdujeron en España con el nombre de 'al-badinjan', de donde deriva su nombre actual. En algunas culturas asiáticas, se le atribuyen propiedades afrodisíacas, por lo que se la llama 'la manzana de amor'. Hoy es protagonista de platos como la moussaka, el baba ganoush y la parmigiana."
+            },
+            "QUINOA": {
+                title: "Quinoa: El Grano de Oro de los Incas",
+                content: "La quinoa fue considerada sagrada por los incas, quienes la llamaban 'chisaya mama' (madre de todos los granos). Tan importante era que el emperador sembraba ceremonialmente las primeras semillas cada año. Los conquistadores españoles prohibieron su cultivo porque estaba asociado con rituales indígenas, casi llevándola a la extinción. Hoy, la NASA la considera un alimento ideal para astronautas por su alto contenido de proteínas completas. En 2013, la FAO declaró el Año Internacional de la Quinoa."
+            },
+            "CÚRCUMA": {
+                title: "Cúrcuma: El Oro de la India",
+                content: "Conocida como 'azafrán de la India', la cúrcuma ha sido utilizada durante 4.000 años en la medicina ayurvédica. Su compuesto activo, la curcumina, tiene propiedades antiinflamatorias y antioxidantes que la ciencia moderna está redescubriendo. En la India, no solo se usa en la cocina sino también en ceremonias religiosas y como tinte para telas. Curiosamente, cuando se descubrió América, Colón confundió la cúrcuma con el azafrán, lo que llevó a que en algunas regiones se le llame 'azafrán de las Indias'."
+            },
+            "AGUACATE": {
+                title: "Aguacate: La Mantequilla de la Naturaleza",
+                content: "Los aztecas llamaban al aguacate 'ahuacatl', que significa 'testículo', por su forma y porque lo consideraban un poderoso afrodisíaco. Tan preciado era que solo la nobleza podía consumirlo. Cuando los españoles lo descubrieron, lo llamaron 'aguacate' por su parecido con la palabra náhuatl. En el siglo XX, los productores californianos lo rebautizaron como 'avocado' y luego 'alligator pear' para hacerlo más atractivo. Hoy sabemos que es una de las frutas más nutritivas, rica en grasas saludables y vitaminas."
+            },
+            "ALBAHACA": {
+                title: "Albahaca: La Hierba Real",
+                content: "Su nombre deriva del griego 'basilikón', que significa 'real' o 'regio', porque se creía que era la hierba usada para crear el 'bálsamo real'. En la India, es considerada sagrada y se la asocia con la diosa Tulsi. En la Italia medieval, se creía que un hombre solo podía cosechar albahaca si mientras lo hacía gritaba maldiciones. Hoy es fundamental en la cocina mediterránea, especialmente en el pesto genovés, y existen más de 60 variedades, desde la albahaca tailandesa hasta la morada."
+            },
+            "ROMERO": {
+                title: "Romero: La Hierba de la Memoria",
+                content: "Desde la antigua Grecia, el romero ha estado asociado con la memoria. Los estudiantes griegos solían colocar ramas de romero en su cabello mientras estudiaban para los exámenes. En la Edad Media, se creía que podía proteger contra las brujas y los malos espíritus. Su nombre proviene del latín 'ros marinus', que significa 'rocío del mar', porque crece cerca del mar Mediterráneo. Hoy se sabe que contiene compuestos que pueden mejorar la memoria y la concentración, confirmando lo que nuestros ancestros intuían."
+            },
+            "VAINILLA": {
+                title: "Vainilla: El Fruto de las Princesas",
+                content: "La vainilla es el segundo condimento más caro del mundo, después del azafrán. Fue descubierta por los aztecas, quienes la llamaban 'tlilxochitl' y la usaban para aromatizar su bebida de cacao. Cuando Hernán Cortés la llevó a Europa, se convirtió en un lujo reservado para la realeza. Durante siglos, México mantuvo el monopolio de su producción porque solo un tipo específico de abeja mexicana podía polinizarla. Fue un esclavo de 12 años en la isla Reunión quien descubrió cómo polinizarla manualmente en 1841, democratizando su cultivo."
+            },
+            "NUEZMOSCADA": {
+                title: "Nuez Moscada: La Especia que Valía su Peso en Oro",
+                content: "En el siglo XVII, la nuez moscada era tan valiosa que los holandeses cambiaron la isla de Manhattan por la isla de Run, en Indonesia, que era rica en este condimento. Proviene del árbol Myristica fragrans, y tanto la nuez como su envoltura (macis) se usan como especias. En dosis altas, puede tener efectos psicoactivos, lo que la hizo popular entre los estudiantes en la década de 1960. Hoy se usa con moderación en postres, salsas y bebidas, aportando un aroma cálido y ligeramente dulce."
+            },
+            "PIMIENTA": {
+                title: "Pimienta: La Reina de las Especias",
+                content: "Durante la Edad Media, la pimienta era tan valiosa que se usaba como moneda de cambio y se guardaba bajo llave como el oro. Las rutas comerciales de la pimienta impulsaron la exploración mundial: Colón buscaba una ruta más corta a las 'Indias de la pimienta' cuando descubrió América. Existen más de 1.000 variedades, pero la pimienta negra (Piper nigrum) es la más común. Curiosamente, la pimienta rosa no es realmente pimienta, sino un fruto de un árbol brasileño."
+            },
+            "CLAVO": {
+                title: "Clavo: El Clavo de Olor que Cambió el Mundo",
+                content: "Los clavos de olor, originarios de las Islas Molucas en Indonesia, fueron durante siglos el condimento más caro del mundo. En la antigua China, los funcionarios de la corte debían tener la boca llena de clavos antes de hablar con el emperador para asegurar un aliento agradable. Los romanos lo usaban como afrodisíaco y para aliviar el dolor de muelas. Su alto valor impulsó las exploraciones portuguesas y holandesas en el siglo XV, cambiando el mapa político mundial. Hoy se usa en repostería, currys y como analgésico dental natural."
+            }
+        };
+
+        // Configuración del juego
+        const gridSize = 15;
+        let selectedCells = [];
+        let currentDirection = null;
+        let foundWords = new Set();
+        let touchStartCell = null;
+        let isDragging = false;
+        let lastCell = null;
+        let selectionPaths = [];
+        
+        // Crear la cuadrícula
+        function createGrid() {
+            const grid = document.getElementById('wordSearchGrid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            // Inicializar cuadrícula vacía
+            const gridArray = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+            
+            // Colocar palabras
+            const words = Object.keys(wordsInfo);
+            for (const word of words) {
+                placeWord(word, gridArray);
+            }
+            
+            // Rellenar espacios vacíos con letras aleatorias
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (gridArray[i][j] === '') {
+                        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                        gridArray[i][j] = letters.charAt(Math.floor(Math.random() * letters.length));
+                    }
+                }
+            }
+            
+            // Crear celdas en el DOM
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = gridArray[i][j];
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    // Eventos para mouse
+                    cell.addEventListener('mousedown', handleMouseDown);
+                    cell.addEventListener('mouseenter', handleMouseEnter);
+                    cell.addEventListener('mouseup', handleCellClick);
+                    window.addEventListener('mouseup', handleWindowMouseUp);
+                    
+                    // Eventos táctiles
+                    cell.addEventListener('touchstart', handleTouchStart, { passive: false });
+                    cell.addEventListener('touchmove', handleTouchMove, { passive: false });
+                    cell.addEventListener('touchend', handleTouchEnd);
+                    
+                    grid.appendChild(cell);
+                }
+            }
+            
+            // Mostrar lista de palabras
+            const wordList = document.getElementById('wordList');
+            wordList.innerHTML = '';
+            const wordsArray = Object.keys(wordsInfo);
+            document.getElementById('totalCount').textContent = wordsArray.length;
+            
+            wordsArray.forEach(word => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item floating';
+                wordItem.textContent = word;
+                wordItem.dataset.word = word;
+                wordItem.addEventListener('click', () => {
+                    if (!foundWords.has(word)) {
+                        hintWord(word);
+                    }
+                });
+                wordList.appendChild(wordItem);
+            });
+            
+            updateStats();
+        }
+        
+        // Colocar una palabra en la cuadrícula
+        function placeWord(word, gridArray) {
+            const directions = [
+                [0, 1],   // horizontal derecha
+                [0, -1],  // horizontal izquierda
+                [1, 0],   // vertical abajo
+                [-1, 0],  // vertical arriba
+                [1, 1],   // diagonal abajo-derecha
+                [1, -1],  // diagonal abajo-izquierda
+                [-1, 1],  // diagonal arriba-derecha
+                [-1, -1]  // diagonal arriba-izquierda
+            ];
+            
+            let placed = false;
+            let attempts = 0;
+            
+            while (!placed && attempts < 100) {
+                const direction = directions[Math.floor(Math.random() * directions.length)];
+                const dx = direction[0];
+                const dy = direction[1];
+                
+                // Calcular posición inicial aleatoria
+                let startX, startY;
+                
+                if (dx >= 0) {
+                    startX = Math.floor(Math.random() * (gridSize - dx * (word.length - 1)));
+                } else {
+                    startX = Math.floor(Math.random() * (gridSize + dx * (word.length - 1))) - dx * (word.length - 1);
+                }
+                
+                if (dy >= 0) {
+                    startY = Math.floor(Math.random() * (gridSize - dy * (word.length - 1)));
+                } else {
+                    startY = Math.floor(Math.random() * (gridSize + dy * (word.length - 1))) - dy * (word.length - 1);
+                }
+                
+                // Verificar si la palabra cabe
+                let canPlace = true;
+                for (let i = 0; i < word.length; i++) {
+                    const x = startX + dx * i;
+                    const y = startY + dy * i;
+                    
+                    if (x < 0 || x >= gridSize || y < 0 || y >= gridSize) {
+                        canPlace = false;
+                        break;
+                    }
+                    
+                    if (gridArray[x][y] !== '' && gridArray[x][y] !== word[i]) {
+                        canPlace = false;
+                        break;
+                    }
+                }
+                
+                if (canPlace) {
+                    // Colocar la palabra
+                    for (let i = 0; i < word.length; i++) {
+                        const x = startX + dx * i;
+                        const y = startY + dy * i;
+                        gridArray[x][y] = word[i];
+                    }
+                    placed = true;
+                }
+                
+                attempts++;
+            }
+        }
+        
+        // Manejo de eventos para mouse
+        function handleMouseDown(event) {
+            const cell = event.target;
+            if (cell.classList.contains('found')) return;
+            
+            clearSelection();
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            
+            selectedCells.push({row, col, element: cell});
+            cell.classList.add('selected');
+            isDragging = true;
+            lastCell = {row, col, element: cell};
+        }
+        
+        function handleMouseEnter(event) {
+            if (!isDragging || selectedCells.length === 0) return;
+            
+            const cell = event.target;
+            if (cell.classList.contains('found')) return;
+            
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            
+            // Si es la misma celda, no hacer nada
+            if (lastCell && lastCell.row === row && lastCell.col === col) return;
+            
+            // Si es la primera celda después del inicio
+            if (selectedCells.length === 1) {
+                const startRow = selectedCells[0].row;
+                const startCol = selectedCells[0].col;
+                
+                const dRow = Math.sign(row - startRow);
+                const dCol = Math.sign(col - startCol);
+                
+                if (Math.abs(dRow) <= 1 && Math.abs(dCol) <= 1 && (dRow !== 0 || dCol !== 0)) {
+                    currentDirection = [dRow, dCol];
+                    selectedCells.push({row, col, element: cell});
+                    cell.classList.add('selected');
+                    lastCell = {row, col, element: cell};
+                }
+                return;
+            }
+            
+            // Continuar en la misma dirección
+            if (currentDirection) {
+                const expectedRow = lastCell.row + currentDirection[0];
+                const expectedCol = lastCell.col + currentDirection[1];
+                
+                // Permitir cierta tolerancia en la selección
+                if (Math.abs(row - expectedRow) <= 1 && Math.abs(col - expectedCol) <= 1) {
+                    // Encontrar la celda correcta en la dirección
+                    const correctRow = lastCell.row + currentDirection[0];
+                    const correctCol = lastCell.col + currentDirection[1];
+                    
+                    // Verificar si la celda correcta está disponible
+                    const grid = document.getElementById('wordSearchGrid');
+                    const correctCellElement = grid.querySelector(`.cell[data-row="${correctRow}"][data-col="${correctCol}"]`);
+                    
+                    if (correctCellElement && !correctCellElement.classList.contains('found')) {
+                        // Si la celda correcta no está seleccionada, añadirla
+                        if (!selectedCells.some(cell => cell.row === correctRow && cell.col === correctCol)) {
+                            correctCellElement.classList.add('selected');
+                            selectedCells.push({row: correctRow, col: correctCol, element: correctCellElement});
+                            lastCell = {row: correctRow, col: correctCol, element: correctCellElement};
+                        }
+                    } else if (!selectedCells.some(cell => cell.row === row && cell.col === col)) {
+                        // Si la celda correcta no está disponible, usar la celda actual
+                        cell.classList.add('selected');
+                        selectedCells.push({row, col, element: cell});
+                        lastCell = {row, col, element: cell};
+                    }
+                }
+            }
+        }
+        
+        function handleCellClick(event) {
+            if (!isDragging && selectedCells.length === 0) {
+                const cell = event.target;
+                if (cell.classList.contains('found')) return;
+                
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                
+                selectedCells.push({row, col, element: cell});
+                cell.classList.add('selected');
+                
+                // Verificar si se formó una palabra
+                const selectedWord = selectedCells.map(cell => cell.element.textContent).join('');
+                checkWord(selectedWord);
+                clearSelection();
+            }
+        }
+        
+        function handleWindowMouseUp() {
+            if (selectedCells.length > 1) {
+                const selectedWord = selectedCells.map(cell => cell.element.textContent).join('');
+                checkWord(selectedWord);
+            }
+            isDragging = false;
+        }
+        
+        // Manejo táctil para dispositivos móviles - versión mejorada
+        function handleTouchStart(event) {
+            event.preventDefault();
+            const touch = event.touches[0];
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            const cell = element?.closest('.cell');
+            
+            if (!cell || cell.classList.contains('found')) return;
+            
+            clearSelection();
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            
+            selectedCells.push({row, col, element: cell});
+            cell.classList.add('selected');
+            touchStartCell = {row, col, element: cell};
+            lastCell = {row, col, element: cell};
+        }
+        
+        function handleTouchMove(event) {
+            event.preventDefault();
+            if (!touchStartCell) return;
+            
+            const touch = event.touches[0];
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            const cell = element?.closest('.cell');
+            
+            if (!cell || cell.classList.contains('found')) return;
+            
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            
+            // Si es la misma celda, no hacer nada
+            if (lastCell && lastCell.row === row && lastCell.col === col) return;
+            
+            // Si es la primera celda después del inicio
+            if (selectedCells.length === 1) {
+                const startRow = selectedCells[0].row;
+                const startCol = selectedCells[0].col;
+                
+                const dRow = Math.sign(row - startRow);
+                const dCol = Math.sign(col - startCol);
+                
+                if (Math.abs(dRow) <= 1 && Math.abs(dCol) <= 1 && (dRow !== 0 || dCol !== 0)) {
+                    currentDirection = [dRow, dCol];
+                    selectedCells.push({row, col, element: cell});
+                    cell.classList.add('selected');
+                    lastCell = {row, col, element: cell};
+                }
+                return;
+            }
+            
+            // Continuar en la misma dirección con tolerancia mejorada
+            if (currentDirection) {
+                const expectedRow = lastCell.row + currentDirection[0];
+                const expectedCol = lastCell.col + currentDirection[1];
+                
+                // Mayor tolerancia para dispositivos táctiles
+                if (Math.abs(row - expectedRow) <= 1 && Math.abs(col - expectedCol) <= 1) {
+                    // Buscar la celda correcta en la dirección
+                    const correctRow = lastCell.row + currentDirection[0];
+                    const correctCol = lastCell.col + currentDirection[1];
+                    
+                    const grid = document.getElementById('wordSearchGrid');
+                    const correctCellElement = grid.querySelector(`.cell[data-row="${correctRow}"][data-col="${correctCol}"]`);
+                    
+                    if (correctCellElement && !correctCellElement.classList.contains('found')) {
+                        // Si la celda correcta no está seleccionada, añadirla
+                        if (!selectedCells.some(cell => cell.row === correctRow && cell.col === correctCol)) {
+                            correctCellElement.classList.add('selected');
+                            selectedCells.push({row: correctRow, col: correctCol, element: correctCellElement});
+                            lastCell = {row: correctRow, col: correctCol, element: correctCellElement};
+                        }
+                    } else if (!selectedCells.some(cell => cell.row === row && cell.col === col)) {
+                        // Si la celda correcta no está disponible, usar la celda actual
+                        cell.classList.add('selected');
+                        selectedCells.push({row, col, element: cell});
+                        lastCell = {row, col, element: cell};
+                    }
+                }
+            }
+        }
+        
+        function handleTouchEnd(event) {
+            event.preventDefault();
+            if (selectedCells.length > 0) {
+                const selectedWord = selectedCells.map(cell => cell.element.textContent).join('');
+                checkWord(selectedWord);
+            }
+            touchStartCell = null;
+        }
+        
+        // Verificar si la palabra seleccionada es válida
+        function checkWord(word) {
+            const words = Object.keys(wordsInfo);
+            
+            // Buscar la palabra exacta o su reverso
+            let foundWord = null;
+            
+            for (const w of words) {
+                if (w === word) {
+                    foundWord = w;
+                    break;
+                }
+                if (w.split('').reverse().join('') === word) {
+                    foundWord = w;
+                    break;
+                }
+            }
+            
+            if (foundWord && !foundWords.has(foundWord)) {
+                // Marcar como encontrada
+                foundWords.add(foundWord);
+                selectedCells.forEach(cell => {
+                    cell.element.classList.add('found');
+                    cell.element.classList.add('celebration');
+                    setTimeout(() => {
+                        cell.element.classList.remove('celebration');
+                    }, 1000);
+                });
+                
+                // Marcar palabra en la lista
+                const wordItems = document.querySelectorAll('.word-item');
+                wordItems.forEach(item => {
+                    if (item.dataset.word === foundWord) {
+                        item.classList.add('found');
+                        item.style.animation = 'none';
+                        setTimeout(() => {
+                            item.style.animation = '';
+                        }, 10);
+                    }
+                });
+                
+                // Mostrar información
+                setTimeout(() => {
+                    showWordInfo(foundWord);
+                }, 500);
+                
+                // Actualizar estadísticas
+                updateStats();
+                
+                // Verificar si se encontraron todas las palabras
+                if (foundWords.size === words.length) {
+                    setTimeout(() => {
+                        const modal = document.getElementById('infoModal');
+                        modal.style.display = 'flex';
+                        document.getElementById('modalTitle').innerHTML = '🎉 ¡Felicidades, Maestro Culinario! 🎉';
+                        document.getElementById('modalContent').innerHTML = 
+                            '<p>Has encontrado todos los ingredientes y especias. ¡Tu conocimiento gastronómico es impresionante!</p>' +
+                            '<p>Exploraste la historia de 15 ingredientes fundamentales que han viajado por el mundo, cruzado océanos, inspirado exploraciones y revolucionado cocinas.</p>' +
+                            '<p>¡Gracias por jugar a la Sopa de Letras Gastronómica!</p>';
+                    }, 1000);
+                }
+            } else if (selectedCells.length > 1) {
+                // Si no es una palabra válida, animar con shake
+                selectedCells.forEach(cell => {
+                    cell.element.classList.add('shake');
+                    setTimeout(() => {
+                        cell.element.classList.remove('shake');
+                    }, 500);
+                });
+                setTimeout(clearSelection, 600);
+            } else {
+                setTimeout(clearSelection, 300);
+            }
+        }
+        
+        // Limpiar selección
+        function clearSelection() {
+            selectedCells.forEach(cell => {
+                cell.element.classList.remove('selected');
+            });
+            selectedCells = [];
+            currentDirection = null;
+            lastCell = null;
+            
+            // Eliminar cualquier path de selección
+            selectionPaths.forEach(path => {
+                if (path.parentNode) {
+                    path.parentNode.removeChild(path);
+                }
+            });
+            selectionPaths = [];
+        }
+        
+        // Mostrar información de la palabra
+        function showWordInfo(word) {
+            const modal = document.getElementById('infoModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalTitle.textContent = wordsInfo[word].title;
+            modalContent.innerHTML = `<p>${wordsInfo[word].content}</p>`;
+            
+            modal.style.display = 'flex';
+        }
+        
+        // Dar pista de una palabra
+        function hintWord(word) {
+            // Encontrar la primera letra de la palabra en la cuadrícula
+            const cells = document.querySelectorAll('.cell');
+            for (let cell of cells) {
+                if (cell.textContent === word[0] && !cell.classList.contains('found')) {
+                    cell.classList.add('pulse');
+                    setTimeout(() => {
+                        cell.classList.remove('pulse');
+                    }, 2000);
+                    cell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    break;
+                }
+            }
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            const totalWords = Object.keys(wordsInfo).length;
+            const foundCount = foundWords.size;
+            const percentage = Math.round((foundCount / totalWords) * 100);
+            
+            document.getElementById('foundCount').textContent = foundCount;
+            document.getElementById('totalCount').textContent = totalWords;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+        }
+        
+        // Cerrar modal
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('infoModal').style.display = 'none';
+        });
+        
+        // Cerrar modal al hacer clic fuera del contenido
+        document.getElementById('infoModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                this.style.display = 'none';
+            }
+        });
+        
+        // Iniciar el juego cuando se carga la página
+        window.addEventListener('DOMContentLoaded', function() {
+            createGrid();
+            
+            // Ajustar tamaño de la cuadrícula
+            function adjustGridSize() {
+                const gridContainer = document.querySelector('.grid-container');
+                const containerWidth = gridContainer.clientWidth - 40;
+                const cellSize = Math.min(containerWidth / gridSize, 50);
+                
+                const grid = document.getElementById('wordSearchGrid');
+                const cells = document.querySelectorAll('.cell');
+                cells.forEach(cell => {
+                    cell.style.width = `${cellSize}px`;
+                    cell.style.height = `${cellSize}px`;
+                });
+            }
+            
+            // Ajustar al cargar y al cambiar el tamaño
+            adjustGridSize();
+            window.addEventListener('resize', adjustGridSize);
+        });
+    </script>
+</body>
+</html>
+```
